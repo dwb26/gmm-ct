@@ -205,6 +205,7 @@ def generate_true_param(
     velocity_model: str = "sparse",
     duration: float = 2.0,
     n_times: int = 128,
+    max_overlap_frac: float = 0.4,
 ) -> dict[str, list[torch.tensor]]:
     """Generate a complete set of synthetic GMM parameters for testing.
 
@@ -214,6 +215,8 @@ def generate_true_param(
         ``"sparse"`` rejection-samples velocities so vertical trajectories are separated;
         ``"clustered"`` uses plain independent draws (see ``generate_velocity_ensemble``).
         Estimates are always initialised with ``"clustered"``.
+    max_overlap_frac : float, optional
+        Passed to ``generate_velocity_ensemble`` (``"sparse"`` model only).
 
     Returns
     -------
@@ -246,7 +249,7 @@ def generate_true_param(
     x0s = [initial_location.to(torch.float64) for _ in range(N)]
     v0s = generate_velocity_ensemble(
         N, model=velocity_model, x0=x0s[0], a0=initial_acceleration.to(torch.float64),
-        duration=duration, n_times=n_times,
+        duration=duration, n_times=n_times, max_overlap_frac=max_overlap_frac,
     )
     a0s = [initial_acceleration.to(torch.float64) for _ in range(N)]
 
@@ -403,6 +406,17 @@ def add_sinogram_noise(
     if is_list:
         return [noisy_tensor[i] for i in range(noisy_tensor.shape[0])]
     return noisy_tensor
+
+REGIME_A_MIN = 2.0  # I_min above this: fully identifiable
+REGIME_B_MIN = 1.0  # I_min in [REGIME_B_MIN, REGIME_A_MIN]: partially identifiable; below: severe
+
+def classify_regime(i_min: float) -> str:
+    """Difficulty regime of a dataset from its minimum peak separability ``I_min``."""
+    if i_min > REGIME_A_MIN:
+        return "Regime A (Fully Identifiable)"
+    if i_min >= REGIME_B_MIN:
+        return "Regime B (Partially Identifiable)"
+    return "Regime C (Severely Unidentifiable)"
 
 def compute_dataset_identifiability(
     r_maxs_list: list[torch.Tensor],

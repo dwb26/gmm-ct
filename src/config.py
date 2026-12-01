@@ -67,6 +67,7 @@ class PhysicsConfig:
     duration: float = 1.5
     initial_velocities: List[float] = field(default_factory=lambda: [0.75, 0.5])
     velocity_model: str = "sparse"  # "sparse" (separated trajectories) or "clustered" (plain draws)
+    max_overlap_frac: float = 0.4  # "sparse" only: max fraction of the window two trajectories may stay within min_separation
     
     def to_tensors(self, n_gaussians: int, device: torch.device):
         """Return (x0s, a0s) as per-Gaussian tensor lists on device."""
@@ -182,6 +183,7 @@ def load_experiment_config(path: Union[str, Path]) -> ExperimentConfig:
             duration=physics_raw.get("duration", 1.5),
             initial_velocities=physics_raw.get("initial_velocities", [0.75, 0.5]),
             velocity_model=physics_raw.get("velocity_model", "sparse"),
+            max_overlap_frac=physics_raw.get("max_overlap_frac", 0.4),
         ),
         reconstruction=ReconstructionConfig(**raw.get("reconstruction", {})),
         analysis=AnalysisConfig(**raw.get("analysis", {})),

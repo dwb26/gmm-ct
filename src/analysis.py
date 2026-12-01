@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import yaml
 from .model import GMM_reco
 
 from .visualization.publication import (
@@ -192,7 +193,14 @@ def run_analysis(exp_dir: Path) -> dict:
     import matplotlib.pyplot as plt
     plt.close('all')
 
+    # Dataset difficulty, as scored when the data were simulated
+    ident_path = exp_dir / "identifiability.yaml"
+    ident = yaml.safe_load(open(ident_path)) if ident_path.exists() else None
+
     return {
+        "I_min": ident["metrics"]["I_min"] if ident else np.nan,
+        "I_mean": ident["metrics"]["I_mean"] if ident else np.nan,
+        "regime": ident["regime"] if ident else None,
         "exp_dir": str(exp_dir),
         "N": N,
         "n_proj": gt["config"]["n_projections"],

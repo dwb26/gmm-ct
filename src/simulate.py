@@ -15,7 +15,8 @@ from .config import ExperimentConfig
 from .utils import (export_parameters, 
                     generate_true_param, 
                     set_random_seeds, 
-                    add_sinogram_noise,)
+                    add_sinogram_noise,
+                    classify_regime,)
 from .model import GMM_reco
 from .visualization.simulate_viz import animate_simulation  
 
@@ -55,6 +56,7 @@ def run_simulation(cfg: ExperimentConfig) -> Path:
         velocity_model=cfg.physics.velocity_model,
         duration=cfg.physics.duration,
         n_times=n_proj,
+        max_overlap_frac=cfg.physics.max_overlap_frac,
     )
     
     # --- Setup output directory ---
@@ -138,12 +140,7 @@ def run_simulation(cfg: ExperimentConfig) -> Path:
     
     # Assign difficulty regime classification
     i_min = identifiability_dict.get("I_min", float('inf'))
-    if i_min > 2.0:
-        regime = "Regime A (Fully Identifiable)"
-    elif i_min >= 1.0:
-        regime = "Regime B (Partially Identifiable)"
-    else:
-        regime = "Regime C (Severely Unidentifiable)"
+    regime = classify_regime(i_min)
 
     identifiability_data = {
         "regime": regime,

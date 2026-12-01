@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 import copy
 import shutil
+from typing import Callable
 import pandas as pd
 import numpy as np
 
@@ -18,7 +19,6 @@ logger = logging.getLogger(__name__)
 SNR_LEVELS = [10.0, 15.0, 20.0, 40.0]
 N_GAUSSIANS = [1, 2, 3, 5, 9, 15]
 N_PROJECTIONS = [8, 16, 32, 64, 128]
-# SEEDS = range(1, 21)
 SEEDS = range(1, 11)
 
 def generate_configs(base_config_path: Path) -> list[ExperimentConfig]:
@@ -100,6 +100,7 @@ def run_experiment_pipeline(
     results_path: Path,
     keep_tensors: bool = False,
     batch_size: int = 5,  # Reduced from 50 to prevent data loss
+    extra_fields: Callable[[ExperimentConfig], dict] | None = None,  # columns added to every record
 ):
     records = []
     total = len(configs)
@@ -135,6 +136,7 @@ def run_experiment_pipeline(
                     'omega_rmse': np.nan,
                     'alpha_rmse': np.nan,
                     'U_rmse': np.nan,
+                    'traj_rmse': np.nan,
                     'l2_density_error': np.nan,
                     'rel_l2_density_error': 1.0,  # failed runs count as diverged, at the cap
                     'rel_l2_density_error_sq': 1.0,
@@ -143,6 +145,8 @@ def run_experiment_pipeline(
                     'log_rel_l2_density_error': np.nan,
                 }
                 
+            if extra_fields is not None:
+                metrics_dict.update(extra_fields(cfg))
             records.append(metrics_dict)
 
             # Checkpoint every 5 records

@@ -101,7 +101,7 @@ def generate_benchmark_plots(parquet_path: Path, output_dir: Path) -> None:
     ls = 13
     axs[0].set_xscale("log", base=2)
     axs[0].set_yscale("log")
-    axs[0].set_xlabel(r"Number of Projections ($N_t$)", fontweight="bold", fontsize=fs)
+    axs[0].set_xlabel(r"Number of Projections ($M_t$)", fontweight="bold", fontsize=fs)
     axs[0].set_ylabel("Relative $L_2$ Density Error (Median)", fontweight="bold", fontsize=fs)
     axs[0].set_title(rf"Projection Sensitivity ($\mathrm{{SNR}}={REF_SNR_DB:g}$ dB)", fontweight="bold", fontsize=fs+1)
     axs[0].tick_params(labelsize=ls)
@@ -119,7 +119,7 @@ def generate_benchmark_plots(parquet_path: Path, output_dir: Path) -> None:
                     xytext=(0, 3), textcoords="offset points", ha="left", va="bottom",
                     fontsize=9, color="0.35")
     axs[1].legend(title="N", bbox_to_anchor=(1.05, 1), loc="upper left", fontsize=fs-1, title_fontsize=fs-1)
-    axs[1].set_title(rf"Noise Sensitivity ($N_t={REF_N_PROJ}$)", fontweight="bold", fontsize=fs+1)
+    axs[1].set_title(rf"Noise Sensitivity ($M_t={REF_N_PROJ}$)", fontweight="bold", fontsize=fs+1)
     axs[1].tick_params(labelsize=ls)
     
     plt.suptitle("Spatio-Temporal Density Reconstruction Errors Over 10 Randomized Trials", fontweight="bold", fontsize=fs+2)
